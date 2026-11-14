@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sổ Thắc Mắc</title>
+<meta name="description" content="Sổ ghi nhanh các thắc mắc trong cuộc sống, chia mục, tìm kiếm, ôn lại và kiểm chính tả ngoại ngữ.">
+<meta name="theme-color" content="#2747a8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Sổ Thắc Mắc<span>?</span></h1>
+      <span class="sync" id="sync">Đang mở sổ…</span>
+      <span class="acct" id="acct"></span>
+    </div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" enterkeyhint="search" placeholder="Tìm trong toàn bộ sổ (gõ không dấu cũng được)…" autocomplete="off" aria-label="Tìm kiếm tổng">
+      <button class="clear" id="qclear" aria-label="Xóa ô tìm" hidden>×</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Chế độ xem"></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <aside class="rail" id="rail" aria-label="Các mục"></aside>
+    <section class="feed" id="feed"></section>
+  </div>
+</main>
+<button class="fab" id="fab">+ Ghi thắc mắc</button>
+<div id="modal"></div>
+<div id="toast" class="toast" hidden></div>
+<input type="file" id="importfile" accept=".json,application/json" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

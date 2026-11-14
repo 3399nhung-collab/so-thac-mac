@@ -1,0 +1,10 @@
+# Không bao giờ đưa lên mạng
+.env
+.env.*
+*.key
+*.pem
+*bi-mat*
+*chia-khoa*
+*.json.bak
+Thumbs.db
+desktop.ini
