@@ -1,5 +1,5 @@
 // Cho phép mở sổ cả khi mất mạng. Đổi số phiên bản mỗi lần cập nhật web.
-const CACHE = "so-thac-mac-v1";
+const CACHE = "so-thac-mac-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "cloud.js", "firebase-config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

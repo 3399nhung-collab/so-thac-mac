@@ -87,6 +87,7 @@ async function remove(id){
 }
 
 async function boot(){
+  try{ const d=new Date(); const t=d.toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); $("#today").textContent = t.charAt(0).toUpperCase()+t.slice(1); }catch{}
   S.notes = readLocal();
   render();
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -153,7 +154,8 @@ function render(){
   const todo = list.filter(n=>n.status!=="done").length, due = S.notes.filter(isDue).length;
   const tabs = [["all","Tất cả",list.length],["todo","Chưa tìm hiểu",todo],["review","Ôn lại",due],["lang","Kiểm ngoại ngữ",null]];
   $("#tabs").innerHTML = tabs.map(([v,l,n])=>`<button class="tab" data-view="${v}" aria-pressed="${S.view===v}">${l}${n!=null?` <span class="n">${n}</span>`:""}</button>`).join("");
-  const showRail = S.view==="all"||S.view==="todo";
+  const isHome = S.view==="all" && !S.cat && !S.q;
+  const showRail = !isHome && (S.view==="all"||S.view==="todo");
   $("#rail").hidden = !showRail;
   $("main .wrap").classList.toggle("single", !showRail);
   if(showRail){
@@ -187,7 +189,37 @@ function noteCard(n, ex){
     <div class="foot">${ex?'<span class="pill ex">Ví dụ</span>':""}${n.status==="done"?'<span class="pill done">Đã hiểu</span>':'<span class="pill todo">Chưa tìm hiểu</span>'}
     ${catChip(n.cat)} ${tags}</div></${tagName}>`;
 }
+function greeting(){
+  const h = new Date().getHours();
+  return h<11 ? "Chào buổi sáng" : h<13 ? "Chào buổi trưa" : h<18 ? "Chào buổi chiều" : "Chào buổi tối";
+}
+function spotlight(){
+  const done = S.notes.filter(n=>n.status==="done" && n.a);
+  if(!done.length) return null;
+  const day = Math.floor(now()/DAY);
+  return [...done].sort((a,b)=>String(a.id).localeCompare(String(b.id)))[day % done.length];
+}
+function renderHome(f){
+  const byCat = {}; for(const n of S.notes){ const c=CAT[n.cat]?n.cat:"khac"; byCat[c]=(byCat[c]||0)+1; }
+  const sp = spotlight();
+  const recent = [...S.notes].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,6);
+  const todo = S.notes.filter(n=>n.status!=="done").length;
+  const hello = `<div class="hello"><span class="eyebrow">${greeting()}</span>
+    <h2>Hôm nay bạn đang thắc mắc điều gì?</h2>
+    <p>${S.notes.length ? `Sổ đang giữ ${S.notes.length} điều bạn từng tò mò${todo?`, trong đó ${todo} câu còn chờ bạn tìm hiểu`:""}.` : "Ghi lại mọi câu hỏi chợt đến, để không bao giờ quên điều mình muốn biết."}</p></div>`;
+  const spot = sp ? `<div class="section-title"><h2>Một điều đáng nhớ hôm nay</h2></div>
+    <div class="spot"><span class="label">${esc((CAT[sp.cat]||CAT.khac).name)}</span><div class="q">${esc(sp.q)}</div><div class="a">${esc(sp.a)}</div>
+    <div class="row"><button class="btn small" data-open="${sp.id}">Đọc đầy đủ</button></div></div>` : "";
+  const shelfCats = CATS.filter(([id])=>id!=="khac" || byCat.khac);
+  const shelf = `<div class="section-title"><h2>Kệ kiến thức</h2><span class="meta">${shelfCats.length} mục</span></div>
+    <div class="shelf">${shelfCats.map(([id,name,h])=>`<button data-shelf="${id}" style="--h:${h}"><span class="name">${esc(name)}</span><span class="count">${byCat[id]?`${byCat[id]} ghi chú`:"Chưa có ghi chú"}</span></button>`).join("")}</div>`;
+  const rec = S.notes.length
+    ? `<div class="section-title"><h2>Mới ghi gần đây</h2><span class="meta">${S.notes.length} ghi chú</span></div>` + recent.map(n=>noteCard(n)).join("")
+    : `<div class="section-title"><h2>Ví dụ để bạn hình dung</h2></div>` + EXAMPLES.map(n=>noteCard(n,true)).join("");
+  f.innerHTML = hello + quickBox() + spot + rec + shelf + footer();
+}
 function renderList(f, list){
+  if(S.view==="all" && !S.cat && !S.q) return renderHome(f);
   if(S.view==="todo") list = list.filter(n=>n.status!=="done");
   if(S.cat && !S.q) list = list.filter(n=>(CAT[n.cat]?n.cat:"khac")===S.cat);
   list = [...list].sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -301,6 +333,7 @@ document.addEventListener("click", async e => {
   if(!t){ if(e.target.id==="scrim") closeEditor(); return; }
   if(t.dataset.view){ S.view=t.dataset.view; S.revealed=false; render(); scrollTo({top:0}); return; }
   if(t.classList.contains("cat")){ S.cat=t.dataset.cat||null; render(); return; }
+  if(t.dataset.shelf){ S.cat=t.dataset.shelf; render(); scrollTo({top:0}); return; }
   if(t.dataset.id && t.classList.contains("note")){ openEditor(t.dataset.id); return; }
   if(t.dataset.open){ openEditor(t.dataset.open); return; }
   if(t.dataset.rv){ await reviewAnswer(t.dataset.id, t.dataset.rv==="yes"); return; }
